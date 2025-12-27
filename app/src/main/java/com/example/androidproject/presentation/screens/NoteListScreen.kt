@@ -23,11 +23,9 @@ fun NotesListScreen(
     onNoteClick: (String) -> Unit,
     onAddNoteClick: () -> Unit
 ) {
-    // Используем правильный способ сбора State
     val notes by viewModel.notes.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
 
-    // Перезагружаем заметки при открытии экрана
     LaunchedEffect(Unit) {
         viewModel.loadNotes()
     }
@@ -44,7 +42,6 @@ fun NotesListScreen(
             }
         }
     ) { paddingValues ->
-        // Показать загрузку
         if (isLoading && notes.isEmpty()) {
             Box(
                 modifier = Modifier
@@ -55,7 +52,6 @@ fun NotesListScreen(
                 CircularProgressIndicator()
             }
         }
-        // Показать пустой список
         else if (notes.isEmpty()) {
             Box(
                 modifier = Modifier
@@ -78,7 +74,6 @@ fun NotesListScreen(
                 }
             }
         }
-        // Показать список заметок
         else {
             LazyColumn(
                 modifier = Modifier

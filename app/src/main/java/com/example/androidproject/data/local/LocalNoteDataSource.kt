@@ -3,7 +3,6 @@ package com.example.androidproject.data.local
 import android.content.Context
 import com.example.androidproject.data.FileNotebook
 import com.example.androidproject.domain.Note
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,7 +21,7 @@ class LocalNoteDataSource(private val context: Context) {
         _notes.value = fileNotebook.notes
     }
 
-    fun getAllNotes(): Flow<List<Note>> = notes
+    fun getAllNotes(): StateFlow<List<Note>> = notes
 
     fun getNoteById(uid: String): Note? {
         return _notes.value.find { it.uid == uid }
@@ -54,16 +53,12 @@ class LocalNoteDataSource(private val context: Context) {
     }
 
     private suspend fun saveToFile(notes: List<Note>) {
-        _notes.value.forEach { note ->
+        fileNotebook.notes.forEach { note ->
             fileNotebook.removeNote(note.uid)
         }
+
         notes.forEach { note ->
             fileNotebook.addNote(note)
         }
-    }
-
-    suspend fun refreshFromCache() {
-        fileNotebook.loadFromFile()
-        _notes.value = fileNotebook.notes
     }
 }

@@ -10,19 +10,18 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.androidproject.presentation.screens.EditNoteScreen
 import com.example.androidproject.presentation.screens.NotesListScreen
+import com.example.androidproject.presentation.screens.TokenInputScreen
 import com.example.androidproject.presentation.viewmodel.SimpleNotesViewModel
+import com.example.androidproject.presentation.viewmodel.SimpleNotesViewModelFactory
 
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
     val context = LocalContext.current
 
+    // ФИКС: Используем фабрику
     val viewModel: SimpleNotesViewModel = viewModel(
-        factory = object : androidx.lifecycle.ViewModelProvider.Factory {
-            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                return SimpleNotesViewModel(context) as T
-            }
-        }
+        factory = SimpleNotesViewModelFactory(context)
     )
 
     NavHost(
@@ -37,6 +36,17 @@ fun AppNavigation() {
                 },
                 onAddNoteClick = {
                     navController.navigate(Routes.ADD_NOTE)
+                }
+            )
+        }
+
+        composable(Routes.TOKEN_INPUT) {
+            TokenInputScreen(
+                onTokenSet = { token ->
+                    viewModel.setBearerToken(token)
+                    navController.navigate(Routes.NOTES_LIST) {
+                        popUpTo(Routes.NOTES_LIST) { inclusive = true }
+                    }
                 }
             )
         }
